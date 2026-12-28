@@ -25,6 +25,8 @@ Android, JDK 21 ve Android SDK 35 ile:
 gradle assembleDebug
 ```
 
+İki Android sürümü çıkar, tek farkları çocuk modunun ilk kurulumda nasıl geldiğidir: `acik` sürümünde kapalı, `kilitli` sürümünde açık. Birini ötekinin üstüne kurunca telefondaki ayar değişmez.
+
 Bilgisayar (Linux), JDK yolu `JDK` değişkeniyle verilir:
 
 ```

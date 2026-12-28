@@ -27,7 +27,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-/** Cocuk modu: varsayilan acik, arama/calma/kayitlar suzuluyor, sifre ve kilit. */
+/** Cocuk modu: ilk kurulumdaki durum, arama/calma/kayitlar suzuluyor, sifre ve kilit. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, qualifiers = "w411dp-h914dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -48,7 +48,17 @@ public class KidTest {
         App.I.getSharedPreferences("ui", 0).edit().putBoolean("dark", false).commit();
         ShadowMediaPlayer.setMediaInfoProvider(ds -> new ShadowMediaPlayer.MediaInfo(234000, 0));
 
-        // 1) Guncelleme / ilk kurulum: cocuk modu kendiliginden acik
+        // 1) Ilk kurulum: "kilitli" surumde acik, "acik" surumde kapali gelir
+        assertEquals(BuildConfig.KID_DEFAULT_ON ? KidCode.COCUK : KidCode.OFF, Prefs.kidLevel());
+        android.content.SharedPreferences ayar = App.I.getSharedPreferences("ayarlar", 0);
+        ayar.edit().remove("kidLevel").commit();
+        Prefs.initKidLevel(false, false);
+        assertEquals(KidCode.OFF, Prefs.kidLevel());
+        assertTrue(Kid.allowed(new Track("NAHRpEqgcL4", "TARKAN - Kuzu Kuzu (Official Music Video)", "Tarkan", 234)));
+        Prefs.initKidLevel(true, true); // bir kez yazilinca surum degisse de ayar korunur
+        assertEquals(KidCode.OFF, Prefs.kidLevel());
+        ayar.edit().remove("kidLevel").commit();
+        Prefs.initKidLevel(false, true); // kilitli telefonun guncellenmesi kilidi kaldirmaz
         assertEquals(KidCode.COCUK, Prefs.kidLevel());
         assertTrue(Kid.on());
         String code = Kid.deviceCode();
@@ -97,14 +107,19 @@ public class KidTest {
         assertTrue(n >= 5);
 
         // Izinli bir sonuc calar
-        Track first = null;
-        for (Object o : sp.adapter.items) if (o instanceof Track) { first = (Track) o; break; }
-        p.play(Arrays.asList(pop, first), 1);
-        assertEquals(1, p.queue().size()); // pop siradan cikti
-        UiSmokeTest.waitNet(0);
-        long end = System.currentTimeMillis() + 25000;
-        while (p.state() == Player.LOADING && System.currentTimeMillis() < end) pause(300);
-        System.out.println("PLAY " + first.title + " state=" + p.state() + " err=" + p.error());
+        // (canli arama: bazi videolar o an kullanilamiyor olabilir, ilk birkaci denenir)
+        int tries = 0;
+        for (Object o : new java.util.ArrayList<>(sp.adapter.items)) {
+            if (!(o instanceof Track)) continue;
+            Track first = (Track) o;
+            p.play(Arrays.asList(pop, first), 1);
+            assertEquals(1, p.queue().size()); // pop siradan cikti
+            UiSmokeTest.waitNet(0);
+            long end = System.currentTimeMillis() + 25000;
+            while (p.state() == Player.LOADING && System.currentTimeMillis() < end) pause(300);
+            System.out.println("PLAY " + first.title + " state=" + p.state() + " err=" + p.error());
+            if (p.state() == Player.PLAYING || ++tries == 4) break;
+        }
         assertEquals(Player.PLAYING, p.state());
         p.pause();
 

@@ -20,7 +20,16 @@ public final class Prefs {
         p().edit().putBoolean("autoplay", v).apply();
     }
 
-    /** Cocuk modu seviyesi (KidCode.OFF/COCUK/ILAHI). Yeni kurulumda ve guncellemede acik gelir. */
+    /**
+     * Ilk acilista cocuk modunun baslangicini kalici yazar. "acik" surumunde yeni kurulum kapali
+     * baslar; guncellemede ise eski surum kilitli geldiginden kilit sifresiz kalkmasin diye acik kalir.
+     */
+    static void initKidLevel(boolean defaultOn, boolean updated) {
+        if (p().contains("kidLevel")) return;
+        setKidLevel(defaultOn || updated ? com.tarik.kidcode.KidCode.COCUK : com.tarik.kidcode.KidCode.OFF);
+    }
+
+    /** Cocuk modu seviyesi (KidCode.OFF/COCUK/ILAHI). */
     public static int kidLevel() {
         return p().getInt("kidLevel", com.tarik.kidcode.KidCode.DEFAULT);
     }

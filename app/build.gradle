@@ -14,6 +14,21 @@ android {
         versionName '1.3'
     }
 
+    // Iki surum, tek fark cocuk modunun ilk kurulumda nasil geldigi. Ayni paket ve surum kodu:
+    // biri otekinin ustune kurulabilir, o zaman telefondaki kilit ayari korunur.
+    flavorDimensions 'cocukModu'
+    productFlavors {
+        acik { // kilit kapali gelir
+            dimension 'cocukModu'
+            versionNameSuffix '-acik'
+            buildConfigField 'boolean', 'KID_DEFAULT_ON', 'false'
+        }
+        kilitli { // orijinal: kilit acik gelir
+            dimension 'cocukModu'
+            buildConfigField 'boolean', 'KID_DEFAULT_ON', 'true'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false

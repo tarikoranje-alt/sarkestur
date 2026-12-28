@@ -32,10 +32,21 @@ public class App extends Application {
         super.onCreate();
         I = this;
         installCrashLogger();
+        Prefs.initKidLevel(BuildConfig.KID_DEFAULT_ON, updated());
         IO.execute(Yt::init);
         Store.init(this);
         Player.init(this);
         Images.init(this);
+    }
+
+    /** Yeni kurulum degil, eski bir surumun ustune mi kuruldu? */
+    private boolean updated() {
+        try {
+            android.content.pm.PackageInfo i = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return i.lastUpdateTime != i.firstInstallTime;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     public static void message(String text) {
