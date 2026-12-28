@@ -1,0 +1,69 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.tarik.dinle'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.tarik.dinle'
+        minSdk 24
+        targetSdk 35
+        versionCode 5
+        versionName '1.3'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true // java.time vb. Android 7'de de calissin
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/README.md', 'META-INF/CHANGES', 'META-INF/COPYRIGHT',
+                         'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    // Cocuk modu sifreleri/kurallari: Sarkestur Yonetici ile ortak
+    sourceSets {
+        main.java.srcDirs += '../kidcode/src'
+        main.java.srcDirs += file('../kidcode/gizli').exists() ? '../kidcode/gizli' : '../kidcode/ornek'
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                systemProperty 'robolectric.graphicsMode', 'NATIVE'
+                systemProperty 'shots.dir', System.getProperty('shots.dir', '/tmp')
+                maxHeapSize = '2g'
+                testLogging { events 'passed', 'failed'; exceptionFormat 'full'; showStandardStreams = true }
+            }
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.1'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.4'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+}
