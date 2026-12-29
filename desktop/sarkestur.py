@@ -31,6 +31,10 @@ def find_jar():
 
 
 def find_java():
+    # install.sh Java'yı bilgisayarda bulamadıysa buraya indirir
+    inen = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "sarkestur-java", "bin", "java")
+    if os.path.isfile(inen):
+        return inen
     jh = os.environ.get("JAVA_HOME")
     if jh and os.path.isfile(os.path.join(jh, "bin", "java")):
         return os.path.join(jh, "bin", "java")
